@@ -766,7 +766,7 @@
       const emptyEl = document.createElement('div');
       emptyEl.className = 'scholar-ledger-empty';
       emptyEl.hidden = true;
-      emptyEl.innerHTML = `<p>没有找到符合条件的西园学子。</p><button type="button" class="scholar-empty-reset">查看全部 ${scholarCards.length} 位学子</button>`;
+      emptyEl.innerHTML = `<p>没有找到符合条件的西园学子。</p><div class="scholar-empty-actions"><button type="button" class="scholar-empty-reset">查看全部 ${scholarCards.length} 位学子</button><a class="scholar-empty-link" href="${resolveSitePath('yjs_dsdw.html')}">按导师名录检索 →</a><a class="scholar-empty-link" href="${resolveSitePath('yjs_lxwm.html')}">联系研究生处 →</a></div>`;
       if (gridEl && gridEl.parentNode) gridEl.parentNode.insertBefore(emptyEl, gridEl.nextSibling);
 
       let currentSector = 'all';
@@ -1776,10 +1776,12 @@
         scholarCards.forEach(c => c.classList.toggle('is-active-scholar', c === card));
       }
 
+      let savedScrollY = null;
       function openDrawer(card, triggerEl, opts) {
         if (!card) return;
         const options = opts || {};
         if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+        if (drawer.hidden) savedScrollY = window.scrollY;
         activeCard = card;
         if (triggerEl) lastTrigger = triggerEl;
         renderDrawerContent(card);
@@ -1803,6 +1805,8 @@
 
       function closeDrawer() {
         if (drawer.hidden) return;
+        const restoreY = savedScrollY;
+        savedScrollY = null;
         backdrop.classList.remove('is-open');
         drawer.classList.remove('is-open');
         document.body.classList.remove('scholar-drawer-open');
@@ -1819,6 +1823,9 @@
         }, reduced ? 0 : 180);
         if (lastTrigger && typeof lastTrigger.focus === 'function') {
           lastTrigger.focus({ preventScroll: true });
+        }
+        if (typeof restoreY === 'number') {
+          window.scrollTo({ top: restoreY, behavior: 'auto' });
         }
         lastTrigger = null;
       }

@@ -187,6 +187,41 @@
     `).join('');
   }
 
+  function renderIndex() {
+    const grid = document.getElementById('qa-index-grid');
+    if (!grid) return;
+    grid.innerHTML = data.stages.map(st => `
+      <div class="qa-index-group">
+        <h3>${esc(st.step)} ${esc(st.short)}</h3>
+        <div class="qa-index-links">
+          ${st.items.map(it => `<a class="qa-index-link" href="#${esc(it.id)}"><span class="qa-index-id">${esc(it.id)}</span><span>${esc(it.question)}</span></a>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function syncSearchMode() {
+    const isSearching = Boolean(state.query);
+    root.classList.toggle('is-searching', isSearching);
+    const bar = document.getElementById('qa-search-focus-bar');
+    if (bar) bar.hidden = !isSearching;
+  }
+
+  function resetAllFilters() {
+    state.view = 'ALL';
+    state.aud = '全部';
+    state.query = '';
+    state.targetId = '';
+    const input = document.getElementById('qa-search-input');
+    const cBtn = document.getElementById('qa-clear-btn');
+    if (input) input.value = '';
+    if (cBtn) cBtn.style.display = 'none';
+    syncSearchMode();
+    renderNav();
+    renderAud();
+    renderMain();
+  }
+
   function renderMain() {
     const container = document.getElementById('qa-content');
     const statusEl = document.getElementById('qa-status-line');
@@ -230,13 +265,13 @@
               return `
                 <article class="qa-item${isOpen ? ' is-open' : ''}${isTarget ? ' is-target' : ''}" id="${esc(it.id)}" data-id="${esc(it.id)}">
                   <button type="button" class="qa-head" aria-expanded="${isOpen}">
+                    <span class="qa-chevron" aria-hidden="true">▸</span>
                     <span class="qa-id">${esc(it.id)}</span>
                     <span>
                       <span class="qa-q">${fmtRich(it.question, state.query)}</span>
                       <span class="qa-short-a">${fmtRich(it.answer, state.query)}</span>
                       <span class="qa-tags">${(it.tags || []).map(t => `<span class="qa-tag-chip">${esc(t)}</span>`).join('')}</span>
                     </span>
-                    <span class="qa-chevron" aria-hidden="true">▾</span>
                   </button>
                   <div class="qa-body">
                     ${it.points && it.points.length ? `<ul class="qa-points">${it.points.map(p => `<li>${fmtRich(p, state.query)}</li>`).join('')}</ul>` : ''}
@@ -262,7 +297,14 @@
 
     container.innerHTML = shown
       ? parts.join('')
-      : '<div class="qa-empty">没有找到匹配的问答，请尝试清空关键词或切回「全部环节 / 全部对象」。</div>';
+      : `<div class="qa-empty">
+          <p>没有找到匹配的问答${state.query ? `（关键词“<strong>${esc(state.query)}</strong>”）` : ''}。</p>
+          <div class="qa-empty-actions">
+            <button type="button" class="qa-empty-btn" data-qa-reset="all">清空筛选，查看全部问答</button>
+            ${state.query ? '<button type="button" class="qa-empty-btn is-ghost" data-qa-reset="query">仅清空关键词</button>' : ''}
+            <a class="qa-empty-link" href="yjs_lxwm.html">联系研究生处 →</a>
+          </div>
+        </div>`;
   }
 
   function applyHash(scrollToTarget) {
@@ -284,7 +326,12 @@
       state.query = '';
       state.targetId = qid;
       const input = document.getElementById('qa-search-input');
+      const cBtn = document.getElementById('qa-clear-btn');
       if (input) input.value = '';
+      if (cBtn) cBtn.style.display = 'none';
+      const idxDrawer = document.getElementById('qa-index-drawer');
+      if (idxDrawer) idxDrawer.open = false;
+      syncSearchMode();
       renderNav();
       renderAud();
       renderMain();
@@ -333,6 +380,14 @@
 
   const qInput = document.getElementById('qa-search-input');
   const clearBtn = document.getElementById('qa-clear-btn');
+  const restoreBtn = document.getElementById('qa-restore-overview');
+  function clearQueryOnly() {
+    state.query = '';
+    if (qInput) qInput.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+    syncSearchMode();
+    renderMain();
+  }
   if (qInput) {
     qInput.addEventListener('input', (e) => {
       state.query = e.target.value.trim();
@@ -341,15 +396,26 @@
         state.view = 'ALL';
         renderNav();
       }
+      syncSearchMode();
       renderMain();
+    });
+    qInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && qInput.value) {
+        e.preventDefault();
+        clearQueryOnly();
+      }
     });
   }
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
-      state.query = '';
-      if (qInput) qInput.value = '';
-      clearBtn.style.display = 'none';
-      renderMain();
+      clearQueryOnly();
+      if (qInput) qInput.focus();
+    });
+  }
+  if (restoreBtn) {
+    restoreBtn.addEventListener('click', () => {
+      clearQueryOnly();
+      if (qInput) qInput.focus();
     });
   }
 
@@ -364,6 +430,13 @@
   }
 
   document.getElementById('qa-content').addEventListener('click', (e) => {
+    const resetEl = e.target.closest('[data-qa-reset]');
+    if (resetEl) {
+      if (resetEl.getAttribute('data-qa-reset') === 'query') clearQueryOnly();
+      else resetAllFilters();
+      if (qInput) qInput.focus();
+      return;
+    }
     const copyBtn = e.target.closest('[data-copy-link]');
     if (copyBtn) {
       e.stopPropagation();
@@ -381,8 +454,10 @@
   window.addEventListener('hashchange', () => applyHash(true));
 
   renderMatrix();
+  renderIndex();
   renderNav();
   renderAud();
+  syncSearchMode();
   renderMain();
   applyHash(true);
 })();

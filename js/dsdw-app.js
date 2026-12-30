@@ -443,6 +443,8 @@
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
+      const unitBand = document.querySelector('.ds-unit-band');
+      if (unitBand) unitBand.hidden = Boolean(term);
       if (resetBtn) resetBtn.hidden = !isFiltering;
       if (emptyEl) emptyEl.hidden = Boolean(reportMeta) || count !== 0;
       if (viewResults) viewResults.textContent = isFiltering ? `查看结果（${count}）↓` : '查看结果 ↓';

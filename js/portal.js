@@ -2661,13 +2661,13 @@
       status.textContent = `显示 ${Math.min(deduped.length,resultLimit)} 条，共 ${deduped.length} 条`;
       if (!deduped.length) {
         const other = matches.length ? `<button type="button" class="filter-clear" data-show-all>查看其他分类的 ${matches.length} 条结果</button>` : '';
-        const emptyChips = ['请假', '报销', '延毕', '开题', '答辩', '宿舍', '常用表格']
+        const emptyChips = ['学分', '开题', '盲审', '答辩', '报销', '请假', '常用表格']
           .map(t => `<button type="button" class="discover-chip" data-quick-term="${esc(t)}">${esc(t)}</button>`).join('');
         resultsEl.innerHTML =
           `<div class="edu-search-empty">` +
             `<p>没有找到与“<strong>${esc(raw)}</strong>”匹配的内容。</p>${other}` +
             `<div class="discover-chips" style="justify-content:center;margin:14px 0 10px">${emptyChips}</div>` +
-            `<p class="empty-sub">试试上方常用词，或查看 <a href="${esc(resolveHref('yjs_fuwu.html'))}">办事大厅</a>、<a href="${esc(resolveHref('yjs_lxwm.html'))}">联系我们</a>。</p>` +
+            `<p class="empty-sub">试试上方常用词，或直达 <a href="${esc(resolveHref('yjs_qa.html'))}">培养与学位问答</a>、<a href="${esc(resolveHref('yjs_fuwu.html'))}">办事大厅</a>、<a href="${esc(resolveHref('yjs_lxwm.html'))}">联系我们</a>。</p>` +
           `</div>`;
         return;
       }

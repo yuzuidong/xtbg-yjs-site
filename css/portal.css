@@ -4385,3 +4385,18 @@ body.scholar-drawer-open{overflow:hidden}
 @media (min-width: 1440px){
   .edu-reading-page .yjs_p,.edu-reading-page .yjs_ul li,.edu-reading-page .yjs_ol li{max-width:74ch}
 }
+
+/* r9.00: 业务页 ↔ 培养与学位问答 双向微锚点条（无卡片嵌套，1px 细线底栏） */
+.qa-rel-strip{margin:18px 0 22px;padding:11px 0 12px;border-top:1px solid #d9e2dc;border-bottom:1px solid #d9e2dc;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;font-size:13.5px;line-height:1.6}
+.qa-rel-label{font-size:12px;font-weight:700;letter-spacing:.04em;color:#065d33;white-space:nowrap}
+.qa-rel-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.qa-rel-links a{color:#163024;text-decoration:none;border-bottom:1px solid #c4d3ca;padding-bottom:1px;transition:color .14s ease,border-color .14s ease}
+.qa-rel-links a:hover{color:#006633;border-bottom-color:#006633}
+.qa-rel-links .qa-rel-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#065d33;margin-right:4px;font-weight:600}
+.qa-rel-more{margin-left:auto;font-size:12.5px;color:#065d33;font-weight:600;text-decoration:none;white-space:nowrap}
+.qa-rel-more:hover{text-decoration:underline;text-underline-offset:3px}
+.scholar-empty-actions{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center}
+.scholar-empty-link{font-size:13px;color:#065d33;text-decoration:underline;text-underline-offset:3px}
+@media (max-width: 640px){
+  .qa-rel-more{margin-left:0}
+}
